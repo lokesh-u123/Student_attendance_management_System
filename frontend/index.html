@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#102744">
+    <title>Campus • Attendance</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
+    <script src="/script.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="#" aria-label="Campus attendance dashboard" data-section="dashboard">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none"><path d="M4 12.5 16 6l12 6.5L16 19 4 12.5Z" stroke="currentColor" stroke-width="2"/><path d="M9 15.5v6c4.2 3.2 9.8 3.2 14 0v-6M27.5 13v8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="27.5" cy="23" r="1.5" fill="currentColor"/></svg>
+          </span>
+          <span class="brand-copy"><strong>Campus</strong><small>ATTENDANCE</small></span>
+        </a>
+
+        <div class="sidebar-label">WORKSPACE</div>
+        <nav class="navigation" aria-label="Main navigation">
+          <button class="nav-link active" type="button" data-section="dashboard"><span class="nav-icon">◫</span>Dashboard</button>
+          <button class="nav-link" type="button" data-section="students"><span class="nav-icon">♙</span>Students</button>
+          <button class="nav-link" type="button" data-section="attendance"><span class="nav-icon">✓</span>Mark attendance</button>
+          <button class="nav-link" type="button" data-section="history"><span class="nav-icon">◷</span>Attendance history</button>
+          <button class="nav-link" type="button" data-section="reports"><span class="nav-icon">▤</span>Reports</button>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="sidebar-help">
+            <span class="help-icon">?</span>
+            <strong>Need a hand?</strong>
+            <p>Manage your class attendance from one place.</p>
+          </div>
+          <div class="connection"><span class="connection-dot" id="connectionDot"></span><span id="connectionText">Connecting to server…</span></div>
+        </div>
+      </aside>
+
+      <div class="main-column">
+        <header class="topbar">
+          <button class="menu-toggle" type="button" id="menuToggle" aria-label="Open navigation" aria-expanded="false">☰</button>
+          <div class="breadcrumb"><span>Workspace</span><span class="breadcrumb-separator">/</span><strong id="breadcrumbCurrent">Dashboard</strong></div>
+          <div class="topbar-right">
+            <span class="today-label" id="todayLabel"></span>
+            <div class="avatar" aria-label="Administrator">A</div>
+          </div>
+        </header>
+
+        <main class="main-content">
+          <div class="notice" id="notice" role="status" aria-live="polite" hidden>
+            <span class="notice-message" id="noticeMessage"></span>
+            <button type="button" class="notice-close" id="noticeClose" aria-label="Dismiss message">×</button>
+          </div>
+
+          <section class="page-section active" id="section-dashboard" aria-labelledby="dashboardTitle">
+            <div class="page-heading heading-with-action">
+              <div><p class="eyebrow">OVERVIEW</p><h1 id="dashboardTitle">Good day, Administrator <span class="wave">✦</span></h1><p class="page-description">Here’s what’s happening with attendance at your college.</p></div>
+              <label class="date-control"><span>Attendance date</span><input id="dashboardDate" type="date"></label>
+            </div>
+
+            <div class="stats-grid">
+              <article class="stat-card"><div class="stat-top"><span class="stat-label">Total students</span><span class="stat-icon icon-blue">♙</span></div><strong class="stat-value" id="totalStudents">—</strong><span class="stat-caption">Registered students</span></article>
+              <article class="stat-card"><div class="stat-top"><span class="stat-label">Present today</span><span class="stat-icon icon-green">✓</span></div><strong class="stat-value" id="presentStudents">—</strong><span class="stat-caption">Marked present</span></article>
+              <article class="stat-card"><div class="stat-top"><span class="stat-label">Absent today</span><span class="stat-icon icon-red">×</span></div><strong class="stat-value" id="absentStudents">—</strong><span class="stat-caption">Marked absent</span></article>
+              <article class="stat-card"><div class="stat-top"><span class="stat-label">Overall attendance</span><span class="stat-icon icon-purple">％</span></div><strong class="stat-value" id="overallPercentage">—</strong><span class="stat-caption">Across all saved records</span></article>
+            </div>
+
+            <div class="dashboard-grid">
+              <article class="panel attendance-overview">
+                <div class="panel-heading"><div><h2>Attendance overview</h2><p>Daily attendance breakdown</p></div><span class="period-tag" id="overviewDate">Today</span></div>
+                <div class="overview-body">
+                  <div class="donut-wrap"><div class="donut" id="attendanceDonut"><div class="donut-center"><strong id="donutPercentage">0%</strong><span>attendance</span></div></div></div>
+                  <div class="legend">
+                    <div class="legend-item"><span class="legend-dot present-dot"></span><span>Present</span><strong id="legendPresent">0</strong></div>
+                    <div class="legend-item"><span class="legend-dot absent-dot"></span><span>Absent</span><strong id="legendAbsent">0</strong></div>
+                    <div class="legend-item"><span class="legend-dot unmarked-dot"></span><span>Not marked</span><strong id="legendUnmarked">0</strong></div>
+                  </div>
+                </div>
+              </article>
+              <article class="panel quick-actions">
+                <div class="panel-heading"><div><h2>Quick actions</h2><p>Common tasks, right at your fingertips.</p></div></div>
+                <button class="action-link" type="button" data-section="attendance"><span class="action-icon action-blue">✓</span><span><strong>Mark attendance</strong><small>Record today’s class attendance</small></span><span class="action-arrow">›</span></button>
+                <button class="action-link" type="button" data-section="students"><span class="action-icon action-violet">＋</span><span><strong>Add a student</strong><small>Register a new student</small></span><span class="action-arrow">›</span></button>
+                <button class="action-link" type="button" data-section="history"><span class="action-icon action-amber">◷</span><span><strong>View attendance history</strong><small>Browse previous records</small></span><span class="action-arrow">›</span></button>
+              </article>
+            </div>
+
+            <article class="panel recent-panel">
+              <div class="panel-heading"><div><h2>Recent attendance</h2><p>Latest saved attendance records</p></div><button class="text-button" type="button" data-section="history">View all <span>→</span></button></div>
+              <div class="table-wrap"><table><thead><tr><th>STUDENT</th><th>USN</th><th>DATE</th><th>STATUS</th></tr></thead><tbody id="recentTableBody"><tr><td colspan="4" class="table-message">Loading recent attendance…</td></tr></tbody></table></div>
+            </article>
+          </section>
+
+          <section class="page-section" id="section-students" aria-labelledby="studentsTitle" hidden>
+            <div class="page-heading"><p class="eyebrow">PEOPLE</p><h1 id="studentsTitle">Student management</h1><p class="page-description">Register and manage your college student directory.</p></div>
+            <div class="content-grid student-layout">
+              <article class="panel form-panel">
+                <div class="panel-heading"><div><h2>Add a student</h2><p>Enter the student’s details below.</p></div><span class="form-heading-icon">＋</span></div>
+                <form id="studentForm" class="student-form">
+                  <label>Full name<input name="name" type="text" placeholder="e.g. Aarav Sharma" minlength="2" maxlength="100" required></label>
+                  <label>University seat number (USN)<input name="usn" type="text" placeholder="e.g. 1MS22CS001" minlength="3" maxlength="30" required></label>
+                  <div class="form-row">
+                    <label>Department<input name="department" type="text" placeholder="e.g. Computer Science" minlength="2" maxlength="80" required></label>
+                    <label>Semester<select name="semester" required><option value="" disabled selected>Select</option><option value="1">Semester 1</option><option value="2">Semester 2</option><option value="3">Semester 3</option><option value="4">Semester 4</option><option value="5">Semester 5</option><option value="6">Semester 6</option><option value="7">Semester 7</option><option value="8">Semester 8</option></select></label>
+                  </div>
+                  <button class="primary-button full-button" type="submit" id="addStudentButton"><span>＋</span> Add student</button>
+                </form>
+              </article>
+              <article class="panel student-list-panel">
+                <div class="panel-heading list-heading"><div><h2>All students <span class="count-pill" id="studentCount">0</span></h2><p>Your registered student directory.</p></div><label class="search-box"><span aria-hidden="true">⌕</span><input id="studentSearch" type="search" placeholder="Search students…" aria-label="Search students"></label></div>
+                <div class="table-wrap"><table><thead><tr><th>STUDENT</th><th>USN</th><th>DEPARTMENT</th><th>SEMESTER</th><th></th></tr></thead><tbody id="studentsTableBody"><tr><td colspan="5" class="table-message">Loading students…</td></tr></tbody></table></div>
+              </article>
+            </div>
+          </section>
+
+          <section class="page-section" id="section-attendance" aria-labelledby="attendanceTitle" hidden>
+            <div class="page-heading heading-with-action">
+              <div><p class="eyebrow">DAILY REGISTER</p><h1 id="attendanceTitle">Mark attendance</h1><p class="page-description">Choose a date and record each student’s attendance.</p></div>
+              <label class="date-control"><span>Class date</span><input id="attendanceDate" type="date"></label>
+            </div>
+            <article class="panel attendance-panel">
+              <div class="panel-heading attendance-toolbar"><div><h2>Class register</h2><p><span id="attendanceStudentCount">0</span> students · Choose present or absent for each student.</p></div><button class="primary-button" type="button" id="saveAttendanceButton">Save attendance</button></div>
+              <div class="table-wrap"><table><thead><tr><th>STUDENT</th><th>USN</th><th>DEPARTMENT</th><th>ATTENDANCE</th></tr></thead><tbody id="attendanceTableBody"><tr><td colspan="4" class="table-message">Loading students…</td></tr></tbody></table></div>
+              <div class="attendance-footer"><span id="attendanceSelectionHint">Select a status for every student before saving.</span><span class="attendance-date-label" id="attendanceDateLabel"></span></div>
+            </article>
+          </section>
+
+          <section class="page-section" id="section-history" aria-labelledby="historyTitle" hidden>
+            <div class="page-heading heading-with-action">
+              <div><p class="eyebrow">RECORDS</p><h1 id="historyTitle">Attendance history</h1><p class="page-description">Review saved attendance records and filter by class date.</p></div>
+              <label class="date-control"><span>Filter by date</span><input id="historyDate" type="date"></label>
+            </div>
+            <article class="panel history-panel">
+              <div class="panel-heading"><div><h2>Attendance records</h2><p id="historyDescription">Showing all saved records.</p></div><button class="secondary-button" type="button" id="clearHistoryFilter">Clear filter</button></div>
+              <div class="table-wrap"><table><thead><tr><th>STUDENT</th><th>USN</th><th>DATE</th><th>DEPARTMENT</th><th>STATUS</th></tr></thead><tbody id="historyTableBody"><tr><td colspan="5" class="table-message">Loading attendance history…</td></tr></tbody></table></div>
+            </article>
+          </section>
+
+          <section class="page-section" id="section-reports" aria-labelledby="reportsTitle" hidden>
+            <div class="page-heading"><p class="eyebrow">INSIGHTS</p><h1 id="reportsTitle">Attendance reports</h1><p class="page-description">Understand attendance trends across your student directory.</p></div>
+            <div class="stats-grid report-stats">
+              <article class="stat-card"><div class="stat-top"><span class="stat-label">Students tracked</span><span class="stat-icon icon-blue">♙</span></div><strong class="stat-value" id="reportStudentCount">—</strong><span class="stat-caption">Registered students</span></article>
+              <article class="stat-card"><div class="stat-top"><span class="stat-label">Attendance records</span><span class="stat-icon icon-purple">▤</span></div><strong class="stat-value" id="reportRecordCount">—</strong><span class="stat-caption">Saved class entries</span></article>
+              <article class="stat-card"><div class="stat-top"><span class="stat-label">Overall attendance</span><span class="stat-icon icon-green">％</span></div><strong class="stat-value" id="reportPercentage">—</strong><span class="stat-caption">Present out of all records</span></article>
+            </div>
+            <article class="panel reports-panel">
+              <div class="panel-heading"><div><h2>Individual attendance</h2><p>Attendance percentage and class totals per student.</p></div></div>
+              <div class="table-wrap"><table><thead><tr><th>STUDENT</th><th>USN</th><th>CLASSES</th><th>PRESENT</th><th>ABSENT</th><th>ATTENDANCE</th></tr></thead><tbody id="reportsTableBody"><tr><td colspan="6" class="table-message">Loading reports…</td></tr></tbody></table></div>
+            </article>
+          </section>
+
+          <footer class="page-footer"><span>Campus Attendance</span><span>Student attendance management</span></footer>
+        </main>
+      </div>
+    </div>
+    <div class="mobile-backdrop" id="mobileBackdrop" hidden></div>
+  </body>
+</html>
